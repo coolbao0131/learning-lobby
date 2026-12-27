@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>學習大廳：給小朋友動手玩的 3D 課程</title>
+<meta name="description" content="從你認識的東西出發，看看它裡面有什麼、為什麼會動。51 堂 3D 互動課，給 3 到 12 歲的孩子動手玩。">
+<meta name="theme-color" content="#fff7e8">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="學習大廳：給小朋友動手玩的 3D 課程">
+<meta property="og:description" content="從你認識的東西出發，看看它裡面有什麼、為什麼會動。">
+<meta property="og:url" content="https://coolbao0131.github.io/learning-lobby/">
+<meta property="og:image" content="https://coolbao0131.github.io/learning-lobby/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 顏色和字體跟學習大廳同一套（玩具積木風） */
+  :root {
+    color-scheme: light;
+    --bg: #fff7e8; --dot: #f3deb9; --card: #ffffff; --block: #f0d9b5; --line: #ecdfc6;
+    --text: #2b2f3a; --muted: #5f6370;
+    --sun: #ffa463; --sun-dark: #d9691f; --sun-ink: #b4531b;
+    --sky: #8ab9ff; --sky-dark: #3f78d1; --sky-ink: #1f6fe0;
+    --mint: #6fd3a3; --mint-dark: #1e8f58; --mint-soft: #e2f6ea;
+    --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; color: var(--text); background: var(--bg) radial-gradient(var(--dot) 1.4px, transparent 1.6px) 0 0 / 26px 26px;
+    font: 500 17px/1.7 "Fredoka", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+  img { display: block; max-width: 100%; }
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  h1, h2, h3 { font-weight: 900; line-height: 1.25; text-wrap: balance; }
+  h2 { font-size: clamp(28px, 4vw, 38px); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-inline: var(--gutter); }
+  main > section { padding-block: clamp(48px, 7vw, 84px); }
+  .intro { max-width: 36em; margin-top: 12px; color: var(--muted); }
+
+  /* ---------- 開頭：挑一個東西，往下看兩層 ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px clamp(32px, 5vw, 72px); align-items: center; }
+  h1 { font-size: clamp(52px, 8vw, 88px); line-height: 1.1; letter-spacing: .03em; }
+  .lead { margin-top: 18px; font-size: clamp(19px, 2vw, 22px); line-height: 1.6; text-wrap: pretty; }
+  .lead span, h2 span { display: inline-block; }   /* 換行只斷在逗號後面 */
+  .meta { margin-top: 10px; color: var(--muted); }
+  .ask { margin-top: 32px; font-weight: 700; }
+  .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; margin-top: 12px; max-width: 420px; }
+  .picker button {
+    display: grid; justify-items: center; gap: 4px; padding: 10px 6px 8px; border: 0; border-radius: 18px; cursor: pointer;
+    background: var(--card); color: var(--text); font: inherit; font-weight: 700; line-height: 1.3;
+    box-shadow: 0 6px 0 var(--block); transition: transform .12s, box-shadow .12s;
+  }
+  .picker img { width: 64px; height: 64px; object-fit: contain; }
+  .picker button:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--block); }
+  .picker button:active, .picker button[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 2px 0 var(--sun-dark), 0 0 0 3px var(--sun-dark); }
+  :focus-visible { outline: 3px solid var(--sky-ink); outline-offset: 4px; }
+
+  .tower { padding-top: 16px; }
+  .brick {
+    position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: center;
+    min-height: 144px; padding: 18px 24px 26px 20px; border-radius: 16px;
+    background: var(--c); box-shadow: inset 0 -9px 0 var(--d);
+  }
+  .brick + .brick { margin-top: 3px; }
+  .brick:nth-child(1) { --c: var(--sun); --d: var(--sun-dark); }
+  .brick:nth-child(2) { --c: var(--sky); --d: var(--sky-dark); }
+  .brick:nth-child(3) { --c: var(--mint); --d: var(--mint-dark); }
+  /* 積木頂上的凸點 */
+  .brick:first-child::before {
+    content: ""; position: absolute; inset: -13px 12px auto; height: 14px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='14'%3E%3Cpath fill='%23d9691f' d='M18 14V5a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v9z'/%3E%3C/svg%3E") space;
+    background-size: 100px 14px;
+  }
+  .pic { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 20px; background: var(--bg); }
+  .pic img { width: 58px; height: 58px; }
+  .pic img.art { width: 98px; height: 98px; object-fit: contain; }
+  .brick small { display: block; font-size: 14px; font-weight: 700; line-height: 1.4; }
+  .brick strong { display: block; font-size: 27px; font-weight: 900; line-height: 1.3; }
+  .brick p { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+  .tower.swap .brick { animation: drop .34s cubic-bezier(.3, 1.3, .6, 1) backwards; }
+  .tower.swap .brick:nth-child(2) { animation-delay: .06s; }
+  .tower.swap .brick:nth-child(1) { animation-delay: .12s; }
+  @keyframes drop { from { transform: translateY(-18px); opacity: 0; } }
+
+  /* ---------- 一課怎麼玩 ---------- */
+  .band { background: var(--card); }
+  .steps, .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .steps { margin-top: 32px; padding: 0; list-style: none; }
+  .steps img, .shots img { width: 100%; height: auto; border-radius: 18px; }
+  .steps h3 { margin-top: 16px; font-size: 22px; }
+  .steps p { margin-top: 4px; text-wrap: pretty; }
+
+  /* ---------- 三種年紀 ---------- */
+  .ages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
+  .ages ul { padding: 0; list-style: none; display: grid; gap: 18px; }
+  .ages li {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center;
+    padding: 18px 22px; border-radius: 20px; background: var(--card); box-shadow: 0 6px 0 var(--block);
+  }
+  .ages i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--n); color: #fff; font: 700 36px/1 "Fredoka", sans-serif; }
+  .ages b { font-size: 20px; font-weight: 900; }
+  .ages b small { margin-left: 8px; font-size: 16px; font-weight: 500; color: var(--muted); }
+  .ages p { line-height: 1.6; }
+
+  /* ---------- 課程清單 ---------- */
+  .group { margin-top: 44px; }
+  .group + .group { margin-top: 64px; }
+  .group h3 { font-size: 25px; }
+  .group h3 small { margin-left: 10px; font-size: 17px; font-weight: 500; color: var(--muted); }
+  .shots { margin-top: 16px; }
+  figcaption { margin-top: 10px; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  figcaption b { display: block; font-size: 18px; color: var(--text); }
+  .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 28px; padding: 0; list-style: none; }
+  .list li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 2px solid var(--line); }
+  .list b { display: block; line-height: 1.6; }
+  .list span { display: block; font-size: 15px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+
+  /* ---------- 給大人 ---------- */
+  .adults { background: var(--mint-soft); }
+  .adults dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin: 28px 0 0; }
+  .adults dt { font-size: 20px; font-weight: 900; }
+  .adults dd { margin: 4px 0 0; text-wrap: pretty; }
+
+  footer { padding-block: 36px calc(44px + env(safe-area-inset-bottom)); font-size: 15px; color: var(--muted); }
+  footer a { color: inherit; }
+
+  @media (max-width: 860px) {
+    .hero, .ages { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding-top: 40px !important; }
+    .picker { max-width: none; }
+    .adults dl { grid-template-columns: minmax(0, 1fr); }
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .ask { margin-top: 24px; }
+    .steps { gap: 36px; grid-template-columns: minmax(0, 1fr); }
+    .brick { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; min-height: 128px; padding: 14px 16px 22px 14px; }
+    .brick:first-child::before { background-size: 80px 14px; }
+    .pic { width: 76px; height: 76px; border-radius: 16px; }
+    .pic img { width: 44px; height: 44px; }
+    .pic img.art { width: 74px; height: 74px; }
+    .brick strong { font-size: 23px; }
+    /* 手機：截圖橫著滑，清單只留課名 */
+    .shots { grid-template-columns: repeat(3, 76%); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 12px; scroll-padding-inline: var(--gutter); }
+    .shots figure { scroll-snap-align: start; }
+    .list { gap: 0 16px; margin-top: 20px; }
+    .list li { gap: 8px; grid-template-columns: 24px minmax(0, 1fr); }
+    .list li img { width: 24px; height: 24px; }
+    .list span { display: none; }
+    .list b { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero wrap">
+    <div>
+      <h1>學習大廳</h1>
+      <p class="lead"><span>從你認識的東西出發，</span><span>看看它裡面有什麼、為什麼會動。</span></p>
+      <p class="meta"><!--count-->51<!--/count--> 堂 3D 互動課，給 3 到 12 歲的孩子動手玩。</p>
+      <p class="ask" id="ask">你想先看哪一個？</p>
+      <div class="picker" id="picker" role="group" aria-labelledby="ask">
+        <button type="button" data-id="car" aria-pressed="true"><img src="assets/art/car.webp" width="64" height="64" alt="">汽車</button>
+        <button type="button" data-id="plane" aria-pressed="false"><img src="assets/art/plane.webp" width="64" height="64" alt="">飛機</button>
+        <button type="button" data-id="helicopter" aria-pressed="false"><img src="assets/art/helicopter.webp" width="64" height="64" alt="">直升機</button>
+        <button type="button" data-id="bike" aria-pressed="false"><img src="assets/art/bike.webp" width="64" height="64" alt="">腳踏車</button>
+        <button type="button" data-id="airport" aria-pressed="false"><img src="assets/art/airport.webp" width="64" height="64" alt="">機場</button>
+        <button type="button" data-id="money" aria-pressed="false"><img src="assets/art/money.webp" width="64" height="64" alt="">錢</button>
+      </div>
+    </div>
+    <div class="tower" id="tower" aria-live="polite">
+      <div class="brick">
+        <div class="pic"><img class="art" src="assets/art/car.webp" alt=""></div>
+        <div><small>生活中的東西</small><strong>汽車</strong><p>引擎或馬達轉動，經過齒輪箱送到輪子；方向盤轉彎、煞車停下。</p></div>
+      </div>
+      <div class="brick">
+        <div class="pic"><img src="assets/nodes/motor.svg" alt=""></div>
+        <div><small>裡面的零件</small><strong>馬達</strong><p>磁鐵加電流，線圈就會轉。</p></div>
+      </div>
+      <div class="brick">
+        <div class="pic"><img src="assets/nodes/magnet.svg" alt=""></div>
+        <div><small>為什麼會動</small><strong>磁力</strong><p>同極相斥、異極相吸，隔空也有力。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>每一課都要動手</h2>
+      <p class="intro">大部分的課分成學習、遊戲、測驗三段，下面是〈沉浮小水池〉。學習的時候，要先動手做到，才能往下一課走。</p>
+      <ol class="steps">
+        <li>
+          <img src="assets/shots/learn.webp" width="800" height="600" alt="水池裡，積木浮在水面，石頭沉在水底">
+          <h3>學習</h3>
+          <p>把積木和石頭放進水裡，看誰浮起來、誰沉下去。</p>
+        </li>
+        <li>
+          <img src="assets/shots/game.webp" width="800" height="600" alt="小熊站在木板上，正要渡過水池">
+          <h3>遊戲</h3>
+          <p>小熊想去對面吃蜂蜜，幫牠選一個會浮的東西當船。</p>
+        </li>
+        <li>
+          <img src="assets/shots/quiz.webp" width="800" height="600" alt="架子上放著一根大木頭和一顆小石頭">
+          <h3>測驗</h3>
+          <p>大木頭和小石頭，哪一個會沉？答錯了會給提示，也可以回到那一課再玩一次。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ages wrap">
+    <div>
+      <h2><span>同一堂課，</span><span>三種年紀的玩法</span></h2>
+      <p class="intro">打開課程，先選今天誰要玩。有 23 堂課三個版本都有，其他的照內容適合的年紀做。</p>
+    </div>
+    <ul>
+      <li style="--n:#e8641b"><i aria-hidden="true">3</i><div><b>幼幼版<small>3–4 歲</small></b><p>只要點一下，畫面上有手指告訴他點哪裡，不用認字。</p></div></li>
+      <li style="--n:#2f7be8"><i aria-hidden="true">5</i><div><b>大班版<small>5–6 歲</small></b><p>先猜再試。遊戲選錯了會說原因，再選一次就好。</p></div></li>
+      <li style="--n:#1e9a5c"><i aria-hidden="true">7</i><div><b>小學版<small>6 歲以上</small></b><p>自己拖、自己調，過關看星星，最後有兩三題小測驗。</p></div></li>
+    </ul>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>現在有 <!--count-->51<!--/count--> 堂課</h2>
+      <p class="intro">課程還在增加，這份清單是 <!--date-->2026 年 12 月<!--/date-->整理的。</p>
+      <!--courses-->
+      <section class="group">
+        <h3>數學<small>24 課</small></h3>
+        <div class="shots">
+        <figure>
+          <img src="assets/shots/line-up.webp" width="800" height="600" loading="lazy" alt="〈排隊比多少〉的課程畫面">
+          <figcaption><b>排隊比多少</b>排排隊數第幾個，一個對一個比比看誰多</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/clock-station.webp" width="800" height="600" loading="lazy" alt="〈時鐘小站〉的課程畫面">
+          <figcaption><b>時鐘小站</b>撥一撥長針和短針，學會看幾點和幾點半，還有上午、中午、下午、晚上</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/coin-shop.webp" width="800" height="600" loading="lazy" alt="〈錢幣小商店〉的課程畫面">
+          <figcaption><b>錢幣小商店</b>用 1 元、5 元、10 元、50 元和 100 元，動手付錢、換錢、找錢</figcaption>
+        </figure>
+        </div>
+        <ul class="list">
+        <li><img src="assets/icons/counting-blocks.svg" width="28" height="28" loading="lazy" alt=""><div><b>積木數數屋</b><span>十個小方塊黏成一條十棒，動手玩出一百以內的數和加減法</span></div></li>
+        <li><img src="assets/icons/length-compare.svg" width="28" height="28" loading="lazy" alt=""><div><b>比長短量量看</b><span>把兩樣東西一頭對齊比一比，再用繩子和迴紋針量量看誰比較長</span></div></li>
+        <li><img src="assets/icons/calendar-house.svg" width="28" height="28" loading="lazy" alt=""><div><b>日曆小屋</b><span>在月曆上找到今天，往前一格是昨天，往後一格是明天</span></div></li>
+        <li><img src="assets/icons/shape-stack.svg" width="28" height="28" loading="lazy" alt=""><div><b>形體堆堆樂</b><span>滾一滾、疊一疊、蓋個印，看看方盒、圓罐和球哪裡不一樣</span></div></li>
+        <li><img src="assets/icons/times-garden.svg" width="28" height="28" loading="lazy" alt=""><div><b>乘法小菜園</b><span>一排一排種蘿蔔，幾個一數、排成方陣，看出「幾的幾倍」</span></div></li>
+        <li><img src="assets/icons/fair-share.svg" width="28" height="28" loading="lazy" alt=""><div><b>分分樂點心店</b><span>把餅乾一人一個發到發完、每盒裝一樣多，看看可以分給幾個人、裝成幾盒</span></div></li>
+        <li><img src="assets/icons/fold-half.svg" width="28" height="28" loading="lazy" alt=""><div><b>摺紙分分看</b><span>把色紙對摺再對摺，分成一樣大的幾份，認識一半、四分之一、八分之一</span></div></li>
+        <li><img src="assets/icons/balance-scale.svg" width="28" height="28" loading="lazy" alt=""><div><b>天平比輕重</b><span>把東西放上天平，往下的那邊比較重；一樣重就平平的</span></div></li>
+        <li><img src="assets/icons/ruler-lab.svg" width="28" height="28" loading="lazy" alt=""><div><b>小尺量量看</b><span>拿尺對齊 0 量量看有幾公分，再畫出指定長度的線</span></div></li>
+        <li><img src="assets/icons/number-bonds.svg" width="28" height="28" loading="lazy" alt=""><div><b>分與合珠珠盒</b><span>把一堆珠子分成兩堆、再合起來，玩出十以內的分與合</span></div></li>
+        <li><img src="assets/icons/cupfill.svg" width="28" height="28" loading="lazy" alt=""><div><b>哪一杯裝得多</b><span>倒來倒去比比看，高的杯子不一定裝得多</span></div></li>
+        <li><img src="assets/icons/areacover.svg" width="28" height="28" loading="lazy" alt=""><div><b>哪一塊比較大</b><span>疊一疊、鋪一鋪，比比看哪一塊大</span></div></li>
+        <li><img src="assets/icons/hundredblocks.svg" width="28" height="28" loading="lazy" alt=""><div><b>百格積木</b><span>十條十棒拼成百格板，一百一百數到一千</span></div></li>
+        <li><img src="assets/icons/columnmath.svg" width="28" height="28" loading="lazy" alt=""><div><b>直式疊疊樂</b><span>同一位對同一位，滿十往左搬，不夠就拆一條</span></div></li>
+        <li><img src="assets/icons/minuteclock.svg" width="28" height="28" loading="lazy" alt=""><div><b>幾點幾分</b><span>撥一撥長針，看懂幾點幾分，快整點也不看錯</span></div></li>
+        <li><img src="assets/icons/zerooneten.svg" width="28" height="28" loading="lazy" alt=""><div><b>馬戲團的球袋</b><span>打開球袋倒出來，看懂 0、1、10 的乘法</span></div></li>
+        <li><img src="assets/icons/addsublink.svg" width="28" height="28" loading="lazy" alt=""><div><b>拿走放回去</b><span>拿走再放回去，自己檢查減法算對了沒</span></div></li>
+        <li><img src="assets/icons/shapeparts.svg" width="28" height="28" loading="lazy" alt=""><div><b>角角邊邊面面</b><span>摸角、數邊、數面，翻過來找藏著的那一面</span></div></li>
+        <li><img src="assets/icons/twostep.svg" width="28" height="28" loading="lazy" alt=""><div><b>兩步過河</b><span>先算哪一步？算對踏腳石才出現，幫兔子過河</span></div></li>
+        <li><img src="assets/icons/yearring.svg" width="28" height="28" loading="lazy" alt=""><div><b>一年有幾天</b><span>翻月曆、數拳頭，認識星期、大小月和一年</span></div></li>
+        <li><img src="assets/icons/tallymarks.svg" width="28" height="28" loading="lazy" alt=""><div><b>數一個畫一筆</b><span>車子一直來，來一輛畫一筆，看誰最多</span></div></li>
+        </ul>
+      </section>
+      <section class="group">
+        <h3>自然科學<small>18 課</small></h3>
+        <div class="shots">
+        <figure>
+          <img src="assets/shots/shadowlamp.webp" width="800" height="600" loading="lazy" alt="〈手電筒和影子〉的課程畫面">
+          <figcaption><b>手電筒和影子</b>走近一點影子變大，手擺一擺變動物，猜猜是誰的影子</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/animalmoves.webp" width="800" height="600" loading="lazy" alt="〈動物怎麼走〉的課程畫面">
+          <figcaption><b>動物怎麼走</b>兔子跳、鳥飛、魚游，看看動物怎麼走、住哪裡</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/tornado.webp" width="800" height="600" loading="lazy" alt="〈龍捲風小學堂〉的課程畫面">
+          <figcaption><b>龍捲風小學堂</b>拖太陽、冰塊和風的把手，親手做出一個龍捲風，看看它為什麼會轉</figcaption>
+        </figure>
+        </div>
+        <ul class="list">
+        <li><img src="assets/icons/sink-float.svg" width="28" height="28" loading="lazy" alt=""><div><b>沉浮小水池</b><span>把東西放進水裡，看誰浮起來、誰沉下去</span></div></li>
+        <li><img src="assets/icons/magnet-fishing.svg" width="28" height="28" loading="lazy" alt=""><div><b>磁鐵釣魚池</b><span>拿磁鐵釣竿試試看，哪些東西吸得起來、哪些吸不起來</span></div></li>
+        <li><img src="assets/icons/sound-band.svg" width="28" height="28" loading="lazy" alt=""><div><b>聲音小樂團</b><span>敲一敲、彈一彈，聽聽聲音的高低、大小和長短</span></div></li>
+        <li><img src="assets/icons/sun-shadow.svg" width="28" height="28" loading="lazy" alt=""><div><b>太陽和影子</b><span>把太陽移來移去，看影子變長變短、跑到另一邊</span></div></li>
+        <li><img src="assets/icons/seed-grow.svg" width="28" height="28" loading="lazy" alt=""><div><b>小種子長大了</b><span>澆水、曬太陽，看小種子發芽、長葉、開花</span></div></li>
+        <li><img src="assets/icons/bubbleblow.svg" width="28" height="28" loading="lazy" alt=""><div><b>泡泡吹吹樂</b><span>換不同的工具幫小熊吹泡泡，先猜再吹：泡泡是大是小、是多是少？</span></div></li>
+        <li><img src="assets/icons/windplay.svg" width="28" height="28" loading="lazy" alt=""><div><b>風的遊戲</b><span>風看不見，可是旗子會飄、風車會轉。看看風往哪邊吹、誰會被吹走</span></div></li>
+        <li><img src="assets/icons/colormix.svg" width="28" height="28" loading="lazy" alt=""><div><b>顏色調調看</b><span>兩種顏料加在一起，猜猜看會變成什麼顏色？</span></div></li>
+        <li><img src="assets/icons/rainflow.svg" width="28" height="28" loading="lazy" alt=""><div><b>雨水去哪裡</b><span>點烏雲下雨，看水珠往低的地方流到哪裡</span></div></li>
+        <li><img src="assets/icons/weatherwear.svg" width="28" height="28" loading="lazy" alt=""><div><b>今天穿什麼</b><span>看看外面的天氣，幫小熊決定穿多還是穿少</span></div></li>
+        <li><img src="assets/icons/stringphone.svg" width="28" height="28" loading="lazy" alt=""><div><b>杯子電話</b><span>兩個紙杯一條線，線拉緊了，小聲說話也聽得到</span></div></li>
+        <li><img src="assets/icons/quakesafe.svg" width="28" height="28" loading="lazy" alt=""><div><b>搖起來就躲好</b><span>地震來了趴下、躲好、抓穩，搖完再出去</span></div></li>
+        <li><img src="assets/icons/sorttrash.svg" width="28" height="28" loading="lazy" alt=""><div><b>垃圾分分看</b><span>瓶子、紙盒、果皮要丟哪一桶？分好還能再用</span></div></li>
+        <li><img src="assets/icons/signspot.svg" width="28" height="28" loading="lazy" alt=""><div><b>標誌會說話</b><span>不用讀字也看得懂：認紅綠燈和牌子，自己組一個標誌</span></div></li>
+        <li><img src="assets/icons/bigtree.svg" width="28" height="28" loading="lazy" alt=""><div><b>大樹是誰的家</b><span>挖土看樹根、送小動物回家，和大樹做朋友</span></div></li>
+        </ul>
+      </section>
+      <section class="group">
+        <h3>機械、航空與生活<small>9 課</small></h3>
+        <div class="shots">
+        <figure>
+          <img src="assets/shots/wind-tunnel.webp" width="800" height="600" loading="lazy" alt="〈小小風洞實驗室〉的課程畫面">
+          <figcaption><b>小小風洞實驗室</b>調風速與機翼角度，看升力如何讓飛機起飛</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/car.webp" width="800" height="600" loading="lazy" alt="〈汽車小學堂〉的課程畫面">
+          <figcaption><b>汽車小學堂</b>拆開一台車、踩油門、換檔、轉方向盤、踩煞車，玩懂汽車為什麼會跑、會轉、會停</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shots/motor.webp" width="800" height="600" loading="lazy" alt="〈馬達實驗室〉的課程畫面">
+          <figcaption><b>馬達實驗室</b>六站學會直流馬達怎麼轉，實驗室自由玩，三個小遊戲加深印象</figcaption>
+        </figure>
+        </div>
+        <ul class="list">
+        <li><img src="assets/icons/sky-capsule.svg" width="28" height="28" loading="lazy" alt=""><div><b>天空膠囊小學堂</b><span>先弄懂釜山天空膠囊怎麼動，再換你來開</span></div></li>
+        <li><img src="assets/icons/luggage.svg" width="28" height="28" loading="lazy" alt=""><div><b>行李大冒險</b><span>跟著行李從飛機貨艙走到行李轉盤</span></div></li>
+        <li><img src="assets/icons/money-3d.svg" width="28" height="28" loading="lazy" alt=""><div><b>理財小富翁 3D</b><span>用大富翁學數學、理財與投資</span></div></li>
+        <li><img src="assets/icons/jet-engine.svg" width="28" height="28" loading="lazy" alt=""><div><b>飛機引擎實驗室</b><span>拉油門、切引擎、拆開看，玩懂飛機為什麼會往前飛</span></div></li>
+        <li><img src="assets/icons/helicopter.svg" width="28" height="28" loading="lazy" alt=""><div><b>直升機飛行實驗室</b><span>給小飛官的 3D 實驗：六堂課學會直升機怎麼飛</span></div></li>
+        <li><img src="assets/icons/gearbox.svg" width="28" height="28" loading="lazy" alt=""><div><b>齒輪箱小學堂 3D</b><span>拖齒輪、換齒數，八課學會齒輪箱怎麼變快變慢</span></div></li>
+        </ul>
+      </section>
+      <!--/courses-->
+    </div>
+  </section>
+
+  <section class="adults">
+    <div class="wrap">
+      <h2>陪玩的大人</h2>
+      <dl>
+        <div><dt>有人念給他聽</dt><dd>多數課程有中文語音旁白，還不認字的孩子也能玩。</dd></div>
+        <div><dt>旁邊有陪玩小抄</dt><dd>幼幼版和大班版會寫一句話，告訴你這時候可以問他什麼。</dd></div>
+        <div><dt>看得到他怎麼玩</dt><dd>遊玩紀錄會記下每一步玩了多久、點了什麼，只存在那台裝置上。</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>這一頁是介紹。課程目前只在家裡使用，還沒有對外開放。</p>
+  <p>圖示來自 <a href="https://phosphoricons.com/">Phosphor Icons</a> 和 <a href="https://tabler.io/icons">Tabler Icons</a>（MIT 授權）。</p>
+</footer>
+
+<script>
+  // 內容取自學習大廳的探索地圖：東西 → 裡面的零件 → 為什麼會動
+  const PATHS = {
+    car: [['汽車', '引擎或馬達轉動，經過齒輪箱送到輪子；方向盤轉彎、煞車停下。'], ['馬達', '磁鐵加電流，線圈就會轉。', 'motor'], ['磁力', '同極相斥、異極相吸，隔空也有力。', 'magnet']],
+    plane: [['飛機', '引擎往前推，機翼把空氣變成升力。'], ['機翼', '空氣流過翅膀，把飛機往上推。', 'wing'], ['升力', '翅膀把空氣往下壓，空氣就把翅膀往上推。', 'lift']],
+    helicopter: [['直升機', '旋翼像一片會轉的機翼，把自己抬起來。'], ['旋翼', '會轉的機翼，角度一變就上升或前進。', 'rotor'], ['作用力與反作用力', '你推它，它就用一樣的力推回來。', 'reaction']],
+    bike: [['腳踏車', '腳踩的力量靠齒輪和鏈條傳到後輪。'], ['齒輪箱', '大齒輪配小齒輪，可以變快或變有力。', 'gearbox'], ['齒數比', '小齒輪推大齒輪會變慢，反過來就變快。', 'ratio']],
+    airport: [['機場', '行李從貨艙一路坐輸送帶到轉盤。'], ['輸送帶', '馬達帶動皮帶，東西就跟著走。', 'conveyor'], ['摩擦力', '粗粗的表面互相拉住，東西才不會滑走。', 'friction']],
+    money: [['錢', '用錢幣付錢、找錢；錢放銀行會長利息，買股票有賺有賠。'], ['銀行與股票', '錢的兩個家：一個穩穩長，一個上上下下。', 'bank'], ['利息與風險', '放越久長越多；可能賺更多，也可能賠。', 'interest']],
+  };
+  const tower = document.getElementById('tower');
+  const picker = document.getElementById('picker');
+  picker.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+    picker.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    [...tower.children].forEach((brick, i) => {
+      const [title, blurb, icon] = PATHS[btn.dataset.id][i];
+      brick.querySelector('img').src = icon ? `assets/nodes/${icon}.svg` : `assets/art/${btn.dataset.id}.webp`;
+      brick.querySelector('strong').textContent = title;
+      brick.querySelector('p').textContent = blurb;
+    });
+    tower.classList.remove('swap');
+    void tower.offsetWidth;   // 讓落下的動畫可以重播
+    tower.classList.add('swap');
+  });
+</script>
+</body>
+</html>
